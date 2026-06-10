@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analogic - EC492 Analog Electronic Circuits Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@0.321.0/font/lucide.min.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">A</div>
+      <div class="logo-text">
+        <h1>ANALOGIC</h1>
+        <p>EC492 Analog Electronic Circuits Lab</p>
+      </div>
+    </div>
+    
+    <div class="active-experiment-header">
+      <div class="status-dot"></div>
+      <span id="header-experiment-title">Select an Experiment</span>
+    </div>
+    
+    <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); text-align: right;">
+      COURSE CODE: EC492 | 1 CREDIT
+    </div>
+  </header>
+
+  <!-- Core App Container -->
+  <div class="app-container">
+
+    <!-- Left Sidebar: Syllabus Navigator -->
+    <aside class="sidebar">
+      <div class="sidebar-header">SYLLABUS EXPERIMENTS</div>
+      
+      <!-- Experiment 1 -->
+      <div class="experiment-item active" data-id="diode_clipping_clamping">
+        <strong>Exp 1.</strong> Diode Clipping &amp; Clamping
+      </div>
+
+      <!-- Experiment 2 -->
+      <div class="experiment-item" data-id="rectifiers_efficiency">
+        <strong>Exp 2.</strong> Full Wave &amp; Bridge Rectifier
+      </div>
+
+      <!-- Experiment 3 -->
+      <div class="experiment-item" data-id="bjt_ce_amplifier">
+        <strong>Exp 3.</strong> BJT CE Feedback Amplifier
+      </div>
+
+      <!-- Experiment 4 -->
+      <div class="experiment-item" data-id="class_b_push_pull">
+        <strong>Exp 4.</strong> Class B Push-Pull Amplifier
+      </div>
+
+      <!-- Experiment 5 -->
+      <div class="experiment-item" data-id="bjt_darlington_follower">
+        <strong>Exp 5.</strong> BJT Darlington Emitter Follower
+      </div>
+
+      <!-- Experiment 6 -->
+      <div class="experiment-item" data-id="series_voltage_regulator">
+        <strong>Exp 6.</strong> Series Voltage Regulator
+      </div>
+
+      <!-- Experiment 7 -->
+      <div class="experiment-item" data-id="tuned_oscillators">
+        <strong>Exp 7.</strong> Tuned BJT Oscillators
+      </div>
+
+      <!-- Experiment 8 -->
+      <div class="experiment-item" data-id="mosfet_characteristics">
+        <strong>Exp 8.</strong> MOSFET characteristics
+      </div>
+
+      <!-- Experiment 9 -->
+      <div class="experiment-item" data-id="common_source_amplifier">
+        <strong>Exp 9.</strong> Common Source Amplifier
+      </div>
+
+      <!-- Experiment 10 -->
+      <div class="experiment-item" data-id="frequency_modulation">
+        <strong>Exp 10.</strong> Frequency Modulation (FM)
+      </div>
+
+      <!-- Experiment 11 -->
+      <div class="experiment-item" data-id="amplitude_modulation">
+        <strong>Exp 11.</strong> Amplitude Modulation (AM)
+      </div>
+    </aside>
+
+    <!-- Main Workspace (Center) -->
+    <main class="workspace">
+      
+      <!-- Top Half: Schematic & Component Controls -->
+      <div class="schematic-control-deck">
+        
+        <!-- Interactive Circuit Schematic -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <span class="panel-title"><i class="lucide-cpu"></i> Circuit Schematic</span>
+            <div style="font-size: 10px; color: var(--text-muted);">Interactive Components</div>
+          </div>
+          <div class="schematic-viewport" id="circuit-schematic-container">
+            <!-- Rendered via Javascript -->
+          </div>
+        </div>
+        
+        <!-- Parameter Controls -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <span class="panel-title"><i class="lucide-sliders"></i> Parameter Controls</span>
+          </div>
+          <div class="controls-container" id="circuit-controls-container">
+            <!-- Dynamic Controls render here -->
+          </div>
+        </div>
+        
+      </div>
+
+      <!-- Bottom Half: Virtual Instrument Deck -->
+      <div class="instrument-deck">
+        
+        <!-- Virtual Instrument (Oscilloscope / Grapher) -->
+        <div class="panel-card oscilloscope-screen-container">
+          <div class="panel-header" style="margin-bottom: 5px;">
+            <span class="panel-title" id="instrument-panel-title"><i class="lucide-activity"></i> Virtual Instrument Screen</span>
+            
+            <div style="display: flex; gap: 15px; align-items: center;">
+              <!-- Display Mode Dropdown -->
+              <div class="knob-container">
+                <label style="font-size: 10px; color: var(--text-secondary);">Display Mode:</label>
+                <select id="scope-display-mode" class="knob-select" style="padding: 2px 4px; font-size: 10px;">
+                  <option value="time" selected>Oscilloscope (Time Domain)</option>
+                  <option value="bode">Bode Plot (Freq Response)</option>
+                  <option value="regulation">Regulation Curves</option>
+                  <option value="mosfet">MOSFET Characteristics</option>
+                </select>
+              </div>
+
+              <div class="scope-legend" id="scope-legend-box">
+                <div class="legend-item"><div class="legend-color legend-ch1"></div><span>CH1</span></div>
+                <div class="legend-item"><div class="legend-color legend-ch2"></div><span>CH2</span></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Screen Grid -->
+          <div class="scope-grid-outer">
+            <canvas id="scope-canvas"></canvas>
+          </div>
+          
+          <!-- Oscilloscope controls bar -->
+          <div class="scope-panel-bar" id="scope-knobs-bar">
+            <div class="scope-controls-group">
+              <div class="knob-container">
+                <label>Time/Div:</label>
+                <select id="scope-time-div" class="knob-select">
+                  <option value="0.0001">100 µs</option>
+                  <option value="0.0002" selected>200 µs</option>
+                  <option value="0.0005">500 µs</option>
+                  <option value="0.001">1 ms</option>
+                  <option value="0.002">2 ms</option>
+                  <option value="0.005">5 ms</option>
+                  <option value="0.01">10 ms</option>
+                  <option value="0.02">20 ms</option>
+                  <option value="0.05">50 ms</option>
+                </select>
+              </div>
+              <div class="knob-container">
+                <label>CH1 Volts/Div:</label>
+                <select id="scope-ch1-div" class="knob-select">
+                  <option value="0.05">50 mV</option>
+                  <option value="0.1">100 mV</option>
+                  <option value="0.2">200 mV</option>
+                  <option value="0.5">500 mV</option>
+                  <option value="1">1 V</option>
+                  <option value="2" selected>2 V</option>
+                  <option value="5">5 V</option>
+                  <option value="10">10 V</option>
+                </select>
+              </div>
+              <div class="knob-container">
+                <label>CH2 Volts/Div:</label>
+                <select id="scope-ch2-div" class="knob-select">
+                  <option value="0.05">50 mV</option>
+                  <option value="0.1">100 mV</option>
+                  <option value="0.2">200 mV</option>
+                  <option value="0.5">500 mV</option>
+                  <option value="1">1 V</option>
+                  <option value="2" selected>2 V</option>
+                  <option value="5">5 V</option>
+                  <option value="10">10 V</option>
+                </select>
+              </div>
+            </div>
+            
+            <div class="scope-controls-group">
+              <button class="btn" style="padding: 2px 8px; font-size: 10px;" id="scope-auto-scale">Auto Range</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Digital Multimeter (DMM) -->
+        <div class="dmm-chassis">
+          <!-- Digital Display screen -->
+          <div class="dmm-display-screen">
+            <div class="dmm-display-value" id="dmm-reading">0.000</div>
+            <div class="dmm-display-labels">
+              <span id="dmm-unit">V DC</span>
+              <span id="dmm-probe-label">No probe</span>
+            </div>
+          </div>
+          
+          <div class="dmm-selector-zone">
+            <!-- Rotary Knob -->
+            <div class="dmm-knob-outer">
+              <div class="dmm-knob-indicator" id="dmm-knob-rot"></div>
+            </div>
+            
+            <!-- Mode buttons -->
+            <div class="dmm-mode-inputs">
+              <button class="dmm-mode-btn active" data-mode="voltage" onclick="setDmmMode('voltage')">
+                <i class="lucide-zap"></i> Voltage (V)
+              </button>
+              <button class="dmm-mode-btn" data-mode="current" onclick="setDmmMode('current')">
+                <i class="lucide-gauge"></i> Current (mA)
+              </button>
+            </div>
+          </div>
+          
+          <!-- Test probe nodes dropdown -->
+          <div class="dmm-probes-row">
+            <div class="probe-selector">
+              <span style="color: #EF4444; font-weight: bold;">●</span> Probe (+):
+              <select id="dmm-probe-pos" class="dmm-nodes-select" onchange="updateDmm()">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div class="probe-selector">
+              <span style="color: #1A1A1A; font-weight: bold; background: #fff; border-radius: 50%; width: 8px; height: 8px; display: inline-block; vertical-align: middle;"></span> Ref (-):
+              <select id="dmm-probe-neg" class="dmm-nodes-select" onchange="updateDmm()">
+                <option value="GND">GND</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Right Sidebar: Lab Notebook -->
+    <aside class="notebook-panel">
+      <!-- Tabs header -->
+      <div class="tabs-row">
+        <button class="tab-btn active" data-tab="theory" onclick="switchNotebookTab('theory')">Theory &amp; Pinout</button>
+        <button class="tab-btn" data-tab="observations" onclick="switchNotebookTab('observations')">Observations</button>
+        <button class="tab-btn" data-tab="notes" onclick="switchNotebookTab('notes')">Lab Notes</button>
+      </div>
+
+      <!-- Tab Content 1: Theory and Specs -->
+      <div class="tab-content active" id="tab-theory">
+        <div class="theory-block" id="experiment-theory-content">
+          <!-- Theory text renders dynamically -->
+        </div>
+      </div>
+
+      <!-- Tab Content 2: Dynamic Observations Table -->
+      <div class="tab-content" id="tab-observations">
+        <div class="observations-container">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 11px; font-weight: bold; font-family: var(--font-header);">Recorded Readings Table</span>
+            <button class="btn btn-primary" style="padding: 4px 8px; font-size: 10px;" onclick="logObservation()">
+              <i class="lucide-save"></i> Log Reading
+            </button>
+          </div>
+          <div class="obs-table-outer">
+            <table class="obs-table" id="obs-table">
+              <thead>
+                <tr id="obs-table-head">
+                  <th>Time</th>
+                  <th>Parameters</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody id="obs-table-body">
+                <!-- Log rows filled dynamically -->
+              </tbody>
+            </table>
+          </div>
+          <button class="btn" style="font-size: 10px; padding: 4px 8px;" onclick="clearObservations()">Clear All Readings</button>
+          <div class="theory-guide">
+            <strong>Lab Manual instructions:</strong> Set different parameters (like frequency, reference supply voltage, load resistor) and click <em>Log Reading</em> to compare calculations for your report.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content 3: Rich Notes Editor -->
+      <div class="tab-content" id="tab-notes">
+        <div class="editor-container">
+          <textarea class="notes-editor" id="notes-editor" placeholder="Write your findings, observations, calculations, and conclusions..."></textarea>
+          
+          <div class="notebook-actions">
+            <button class="btn" onclick="exportNotebook('markdown')">
+              <i class="lucide-file-text"></i> Export Markdown
+            </button>
+            <button class="btn btn-primary" onclick="exportNotebook('pdf')">
+              <i class="lucide-printer"></i> Print/PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Simulation scripts -->
+  <script src="simulations.js"></script>
+  <script src="schematics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
